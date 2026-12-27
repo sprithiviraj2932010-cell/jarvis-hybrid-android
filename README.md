@@ -26,13 +26,23 @@ A lightweight, permission-first Android assistant designed for offline core task
 - **Optional online:** web search and external AI services, only after the user explicitly authorizes the specific operation.
 - **Optional local AI:** model files are not bundled in the base app. Show their size and requirements before download; allow deletion.
 
-## Development
+## Build the APK using only a phone
 
-The intended stack is native Android with Kotlin and Jetpack Compose. Build and test locally with the free Android Studio toolchain. GitHub is used for source control; no paid CI or hosting is required.
+This repository uses a GitHub Actions workflow to build a debug APK in the cloud. The workflow is configured for this public repository and uses standard public-repository runners.
+
+1. Open the **Actions** tab in this repository.
+2. Select **Build JARVIS APK**.
+3. Open the latest run and wait for it to finish.
+4. When it succeeds, open **Artifacts** and download **jarvis-debug-apk**.
+5. Extract the ZIP on your Android phone and install the APK. Android may ask you to confirm installation from the file app you used; only proceed if you initiated this build and trust the file.
+
+A new push to `main` also starts a build automatically. The uploaded artifact is retained for 7 days.
+
+**Privacy note:** this repository is public, so its source code is visible to anyone. Do not commit passwords, API keys, personal notes, or other private information.
 
 ## Current status
 
-Project requirements documented. Android application scaffold and tested build workflow are the next milestones.
+The Android dashboard scaffold and automated APK build workflow are committed. The app has not yet been successfully built, installed, or device-tested. The emergency STOP currently controls the dashboard's paused state; it will need to be connected to real task cancellation as assistant features are implemented.
 
 ## Platform boundaries
 
