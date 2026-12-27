@@ -1,6 +1,8 @@
 package com.spr.jarvis
 
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -41,8 +43,17 @@ private val SoftText = Color(0xFFB8C8CE)
 private val StopRed = Color(0xFFE35D66)
 
 class MainActivity : ComponentActivity() {
+    private var jarvisTts: TextToSpeech? = null
+    private var voiceReady by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        jarvisTts = TextToSpeech(this) { status ->
+            voiceReady = status == TextToSpeech.SUCCESS
+            if (status == TextToSpeech.SUCCESS) {
+                jarvisTts?.language = Locale.getDefault()
+            }
+        }
         setContent {
             var emergencyStopped by rememberSaveable { mutableStateOf(false) }
 
@@ -142,7 +153,36 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.weight(1f))
 
                         Button(
-                            onClick = { emergencyStopped = true },
+                            onClick = {
+                                if (!emergencyStopped && voiceReady) {
+                                    jarvisTts?.speak(
+                                        "Hello. I am JARVIS. My voice output is working.",
+                                        TextToSpeech.QUEUE_FLUSH,
+                                        null,
+                                        "jarvis_voice_test"
+                                    )
+                                }
+                            },
+                            enabled = !emergencyStopped && voiceReady,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Mint,
+                                contentColor = Night
+                            )
+                        ) {
+                            Text(
+                                if (voiceReady) "TEST JARVIS VOICE" else "VOICE ENGINE STARTING",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        Spacer(Modifier.height(10.dp))
+
+                        Button(
+                            onClick = { emergencyStopped = true; jarvisTts?.stop() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(58.dp),
@@ -183,6 +223,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        jarvisTts?.stop()
+        jarvisTts?.shutdown()
+        jarvisTts = null
+        super.onDestroy()
     }
 }
 
