@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.spr.jarvis"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.spr.jarvis"
